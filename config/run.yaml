@@ -1,0 +1,49 @@
+# P0 run configuration. Hash of this file is stamped on every run (reproducibility).
+target_assessed: 10          # spec §6: "LLM qualifies 10 companies"
+num_queries: 10
+
+discovery_provider: gemini_grounded_search
+gemini_search_model: gemini-3.8-flash      # any Gemini model with Google Search grounding (Vertex or API key)
+
+llm:
+  query_generation: {provider: gemini, model: gemini-flash-latest}
+  triage:           {provider: gemini, model: gemini-flash-latest}
+  enrichment:       {provider: gemini, model: gemini-flash-latest}
+  qualification:    {provider: anthropic, model: claude-haiku-5-5, effort: medium}
+  # Example: run a stage on Gemini instead
+  # enrichment:     {provider: gemini, model: gemini-flash-latest}
+
+budgets:
+  max_search_calls: 12
+  max_llm_calls: 80
+  max_pages: 70
+  max_candidates: 20         # discovered domains to keep; ~2x target to absorb unreachable sites
+
+crawl:
+  max_pages_per_company: 5
+  page_timeout_ms: 20000
+  max_chars_per_page: 12000
+  per_domain_delay_s: 1.0
+
+scoring:                     # spec FR-06; must sum to 100
+  weights:
+    industry_business_model: 30
+    commodity_portfolio: 20
+    geographic_market: 15
+    company_size: 10
+    cross_border_operations: 10
+    kyb_service_relevance: 15
+  tier_a: 80
+  tier_b: 60
+  snippet_fuzzy_threshold: 95
+
+export:                      # a new Google Sheet is created per run in the Drive folder
+  sheets_enabled: true
+  oauth_token_file_env: GOOGLE_OAUTH_TOKEN_FILE
+  drive_folder_id_env: GOOGLE_DRIVE_FOLDER_ID
+  title_prefix: GTM Prospects
+
+# Local, git-ignored list of terms that must never appear in outbound queries
+# (client legal name, counterparties, account numbers, figures). One per line.
+confidential_terms_file: config/confidential_terms.txt
+blocked_domains: []

@@ -1,0 +1,39 @@
+[project]
+name = "gtm-agent"
+version = "0.1.0"
+description = "GTM prospecting agent: KYB client profile -> qualified look-alike accounts"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic",
+    "google-genai",
+    "pydantic>=2.7",
+    "pyyaml",
+    "httpx",
+    "playwright",
+    "trafilatura",
+    "tldextract",
+    "rapidfuzz",
+    "google-auth",
+    "tenacity",
+    "typer",
+    "python-dotenv",
+    "openpyxl>=3.1.5",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+gtm = "gtm.cli:app"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gtm"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

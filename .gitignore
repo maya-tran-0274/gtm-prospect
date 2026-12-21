@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+config/.env
+data/input/
+runs/
+config/confidential_terms.txt
+config/*service-account*.json
+.DS_Store
+config/google_oauth_token.json
+config/gemini.json
